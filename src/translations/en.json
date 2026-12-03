@@ -120,5 +120,13 @@
   "approval.detail.decision.ownRequest": "You submitted this request, so another user must approve it.",
   "approval.detail.tech.show": "Show",
   "approval.detail.tech.hide": "Hide",
-  "approval.detail.about.title": "What is being approved"
+  "approval.detail.about.title": "What is being approved",
+  "approval.gql_flow_search_perms": "Approvals | View Flow",
+  "approval.gql_flow_create_perms": "Approvals | Add Flow",
+  "approval.gql_flow_update_perms": "Approvals | Edit Flow",
+  "approval.gql_flow_delete_perms": "Approvals | Delete Flow",
+  "approval.gql_request_search_perms": "Approvals | View Approval Requests",
+  "approval.gql_cancel_perms": "Approvals | Cancel Approval Request",
+  "approval.gql_return_perms": "Approvals | Return Approval Request",
+  "approval.gql_override_perms": "Approvals | Override Approval Step"
 }
