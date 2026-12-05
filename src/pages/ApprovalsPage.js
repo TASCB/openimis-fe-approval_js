@@ -41,7 +41,7 @@ function ApprovalsPage() {
           ))}
         </Grid>
       </Paper>
-      {/* Only one Searcher is mounted at a time, so they share the `requests` store slice cleanly. */}
+      {/* One Searcher at a time, so both share the `requests` slice. */}
       {tab === 'mine' ? <ApprovalRequestSearcher mine /> : <ApprovalRequestSearcher />}
     </div>
   );
