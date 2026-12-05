@@ -17,6 +17,7 @@
   "approval.field.entity": "Entity",
   "approval.field.step": "Current step",
   "approval.field.status": "Status",
+  "approval.field.status.null": "Any",
   "approval.field.status.PENDING": "Pending",
   "approval.field.status.APPROVED": "Approved",
   "approval.field.status.REJECTED": "Rejected",

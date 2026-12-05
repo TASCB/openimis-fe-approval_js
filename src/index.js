@@ -6,7 +6,7 @@ import { FormattedMessage } from '@openimis/fe-core';
 import messages_en from './translations/en.json';
 import reducer from './reducer';
 import {
-  RIGHT_FLOW_SEARCH,
+  RIGHT_FLOW_SEARCH, RIGHT_REQUEST_SEARCH, RIGHT_OVERRIDE, DEFAULT_APPROVER_RIGHTS,
   APPROVAL_ROUTE_REQUESTS, APPROVAL_ROUTE_REQUEST, APPROVAL_ROUTE_FLOWS,
 } from './constants';
 
@@ -17,6 +17,8 @@ import FlowConfigPage from './pages/FlowConfigPage';
 const ROUTE_REQUESTS = 'approval/requests';
 const ROUTE_REQUEST = 'approval/request';
 const ROUTE_FLOWS = 'approval/flows';
+
+let approverRights = DEFAULT_APPROVER_RIGHTS;
 
 const DEFAULT_CONFIG = {
   translations: [{ key: 'en', messages: messages_en }],
@@ -37,7 +39,8 @@ const DEFAULT_CONFIG = {
       text: <FormattedMessage module="approval" id="menu.approvals" />,
       icon: <AssignmentTurnedIn />,
       route: `/${ROUTE_REQUESTS}`,
-      filter: () => true,
+      filter: (rights) => rights.includes(RIGHT_REQUEST_SEARCH) || rights.includes(RIGHT_OVERRIDE)
+        || approverRights.some((r) => rights.includes(r)),
       id: 'approval.approvals',
     },
     {
@@ -50,4 +53,7 @@ const DEFAULT_CONFIG = {
   ],
 };
 
-export const ApprovalModule = (cfg) => ({ ...DEFAULT_CONFIG, ...cfg });
+export const ApprovalModule = (cfg) => {
+  if (Array.isArray(cfg?.approverRights)) approverRights = cfg.approverRights.map(Number);
+  return { ...DEFAULT_CONFIG, ...cfg };
+};

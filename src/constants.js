@@ -7,6 +7,7 @@ export const RIGHT_REQUEST_SEARCH = 240201;
 export const RIGHT_CANCEL = 240301;
 export const RIGHT_RETURN = 240302;
 export const RIGHT_OVERRIDE = 240303;
+export const DEFAULT_APPROVER_RIGHTS = [170003, 210110, 221505, 230201, 230202, 270303, 270903, 290502];
 
 export const APPROVAL_ROUTE_REQUESTS = 'approval.route.requests';
 export const APPROVAL_ROUTE_REQUEST = 'approval.route.request';

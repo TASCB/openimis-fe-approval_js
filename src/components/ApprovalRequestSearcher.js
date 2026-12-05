@@ -79,7 +79,7 @@ function ApprovalRequestSearcher({
   ];
 
   const filterPane = ({ filters, onChangeFilters }) => (
-    <ApprovalRequestFilter filters={filters} onChangeFilters={onChangeFilters} />
+    <ApprovalRequestFilter filters={filters} onChangeFilters={onChangeFilters} mine={mine} />
   );
 
   const tableClasses = useSearcherTable();
