@@ -9,11 +9,11 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 // What is being approved, from the request summary's `details` list ({label, value}).
-export default function AboutCard({ summary }) {
+export default function AboutCard({ summary, fill = false }) {
   const classes = useStyles();
   const { formatMessage } = useAP();
   return (
-    <DetailCard title={formatMessage('detail.about.title')}>
+    <DetailCard title={formatMessage('detail.about.title')} fill={fill}>
       {summary.title && <Typography className={classes.subject}>{summary.title}</Typography>}
       <Grid container spacing={2}>
         {(summary.details || []).map((d) => (

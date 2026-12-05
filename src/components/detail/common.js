@@ -38,12 +38,15 @@ const useCardStyles = makeStyles((theme) => ({
     padding: theme.spacing(1.25, 2),
   },
   body: { padding: theme.spacing(2) },
+  fill: { height: '100%', marginBottom: 0 },
 }));
 
-export function DetailCard({ title, action = null, children }) {
+export function DetailCard({
+  title, action = null, fill = false, children,
+}) {
   const classes = useCardStyles();
   return (
-    <Paper className={classes.paper}>
+    <Paper className={`${classes.paper} ${fill ? classes.fill : ''}`}>
       <div className={classes.title}>
         <Typography variant="subtitle1">{title}</Typography>
         {action}

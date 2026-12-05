@@ -6,10 +6,11 @@ import {
 import { makeStyles } from '@material-ui/core/styles';
 import OpenInNew from '@material-ui/icons/OpenInNew';
 import {
-  Helmet, ProgressOrError, useHistory, journalize, decodeId,
+  Contributions, Helmet, ProgressOrError, useHistory, journalize, decodeId,
 } from '@openimis/fe-core';
 import {
   REQUEST_STATUS, STEP_STATUS, RIGHT_OVERRIDE, RIGHT_CANCEL, APPROVAL_ROUTE_REQUESTS,
+  APPROVAL_REQUEST_DETAIL_CONTRIBUTION_KEY, APPROVAL_REQUEST_SUMMARY_CONTRIBUTION_KEY,
 } from '../constants';
 import {
   fetchApprovalRequest, approveStep, rejectStep, returnStep, cancelRequest,
@@ -20,7 +21,7 @@ import DecisionCard from '../components/detail/DecisionCard';
 import HistoryCard from '../components/detail/HistoryCard';
 import ChangeCard from '../components/detail/ChangeCard';
 import AboutCard from '../components/detail/AboutCard';
-import { RequesterCard, TechnicalCard } from '../components/detail/SideCards';
+import { RequesterCard } from '../components/detail/SideCards';
 import {
   DetailCard, InfoField, humanise, useAP,
 } from '../components/detail/common';
@@ -48,8 +49,6 @@ const plainId = (id) => {
   try { return decodeId(id); } catch (e) { return id; }
 };
 
-// Summary values as text a reviewer can read, never raw JSON: lists one item per line,
-// {label, before, after} rows as "Label: before → after", other objects as "Key: value".
 const summaryValue = (v) => {
   if (v === null || v === undefined || v === '') return null;
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
@@ -135,8 +134,52 @@ export default function ApprovalDetailPage({ match }) {
     ? () => history.push(`/${modulesManager.getRef(recordRef)}/${request.objectId}`) : null;
   const hasChanges = Array.isArray(request.summary?.changes);
   const hasDetails = !hasChanges && Array.isArray(request.summary?.details);
+  const order = Array.isArray(request.summary?.summary_order) ? request.summary.summary_order : [];
+  const rank = (k) => (order.includes(k) ? order.indexOf(k) : order.length);
   const summary = Object.entries(request.summary || {})
-    .filter(([k]) => !((hasChanges || hasDetails) && CARD_KEYS.includes(k)));
+    .filter(([k]) => k !== 'summary_order' && !((hasChanges || hasDetails) && CARD_KEYS.includes(k)))
+    .sort(([a], [b]) => rank(a) - rank(b));
+
+  const detailsCard = (
+    <DetailCard
+      title={formatMessage('detail.details')}
+      action={openRecord && (
+        <Button size="small" variant="outlined" color="primary" className={classes.openRecord} startIcon={<OpenInNew />} onClick={openRecord}>
+          {formatMessage('detail.openRecord')}
+        </Button>
+      )}
+    >
+      <Typography className={classes.section}>{formatMessage('detail.section.request')}</Typography>
+      <Grid container spacing={2}>
+        <InfoField label={formatMessage('field.flow')} value={request.flow?.name} />
+        <InfoField label={formatMessage('field.status')} value={formatMessage(`status.${request.status}`)} />
+      </Grid>
+      {summary.length > 0 && (
+        <>
+          <Divider className={classes.divider} />
+          <Typography className={classes.section}>{formatMessage('detail.section.summary')}</Typography>
+          <Grid container spacing={2}>
+            {summary.map(([k, v]) => (
+              <InfoField
+                key={k}
+                label={humanise(k)}
+                value={summaryValue(v)}
+                missing={formatMessage('detail.notProvided')}
+                mono={/(^|_)id$/.test(k)}
+              />
+            ))}
+          </Grid>
+        </>
+      )}
+    </DetailCard>
+  );
+  const changeCard = (hasChanges && <ChangeCard summary={request.summary} fill />)
+    || (hasDetails && <AboutCard summary={request.summary} fill />) || null;
+  const moduleSummary = (modulesManager.getContribs(APPROVAL_REQUEST_SUMMARY_CONTRIBUTION_KEY) || [])
+    .some((C) => C.matches?.(request));
+  const headline = (moduleSummary && (
+    <Contributions contributionKey={APPROVAL_REQUEST_SUMMARY_CONTRIBUTION_KEY} request={request} fill />
+  )) || changeCard || detailsCard;
 
   return (
     <div className={classes.page}>
@@ -150,42 +193,14 @@ export default function ApprovalDetailPage({ match }) {
         onBack={back}
       />
       <Grid container spacing={2}>
-        <Grid item xs={12} md={8}>
-          {tab === 'overview' && (
-            <>
-              {hasChanges && <ChangeCard summary={request.summary} />}
-              {hasDetails && <AboutCard summary={request.summary} />}
-              <DetailCard
-                title={formatMessage('detail.details')}
-                action={openRecord && (
-                  <Button size="small" variant="outlined" color="primary" className={classes.openRecord} startIcon={<OpenInNew />} onClick={openRecord}>
-                    {formatMessage('detail.openRecord')}
-                  </Button>
-                )}
-              >
-                <Typography className={classes.section}>{formatMessage('detail.section.request')}</Typography>
-                <Grid container spacing={2}>
-                  <InfoField label={formatMessage('field.flow')} value={request.flow?.name} />
-                  <InfoField label={formatMessage('field.status')} value={formatMessage(`status.${request.status}`)} />
-                </Grid>
-                {summary.length > 0 && (
-                  <>
-                    <Divider className={classes.divider} />
-                    <Typography className={classes.section}>{formatMessage('detail.section.summary')}</Typography>
-                    <Grid container spacing={2}>
-                      {summary.map(([k, v]) => (
-                        <InfoField
-                          key={k}
-                          label={humanise(k)}
-                          value={summaryValue(v)}
-                          missing={formatMessage('detail.notProvided')}
-                          mono={/(^|_)id$/.test(k)}
-                        />
-                      ))}
-                    </Grid>
-                  </>
-                )}
-              </DetailCard>
+        {tab === 'overview' && (
+          <>
+            <Grid item xs={12} md={8}>{headline}</Grid>
+            <Grid item xs={12} md={4}><RequesterCard request={request} fill /></Grid>
+            <Grid item xs={12}>
+              {headline !== changeCard && changeCard}
+              <Contributions contributionKey={APPROVAL_REQUEST_DETAIL_CONTRIBUTION_KEY} request={request} />
+              {headline !== detailsCard && detailsCard}
               <ApprovalChainCard request={request} />
               {(canDecide || canCancel) && (
                 <DecisionCard
@@ -200,14 +215,15 @@ export default function ApprovalDetailPage({ match }) {
                   submitting={submitting}
                 />
               )}
-            </>
-          )}
-          {tab === 'history' && <HistoryCard request={request} />}
-        </Grid>
-        <Grid item xs={12} md={4}>
-          <RequesterCard request={request} />
-          <TechnicalCard request={request} />
-        </Grid>
+            </Grid>
+          </>
+        )}
+        {tab === 'history' && (
+          <>
+            <Grid item xs={12} md={8}><HistoryCard request={request} /></Grid>
+            <Grid item xs={12} md={4}><RequesterCard request={request} /></Grid>
+          </>
+        )}
       </Grid>
     </div>
   );

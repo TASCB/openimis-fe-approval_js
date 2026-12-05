@@ -28,9 +28,6 @@ export const STEP_STATUS = {
   RETURNED: 'RETURNED',
 };
 
-// Status badge follows the openIMIS convention: one neutral grey, not a per-status colour.
-// The per-status map below is retained for places where colour carries information a
-// label does not (calendars, progress trails).
 export const STATUS_CHIP_COLOR = '#9e9e9e';
 
 export const STATUS_COLOR = {
@@ -49,3 +46,6 @@ export const DEFAULT_PAGE_SIZE = 10;
 export const ROWS_PER_PAGE_OPTIONS = [10, 20, 50, 100];
 export const CONTAINS_LOOKUP = 'Icontains';
 export const EMPTY_STRING = '';
+
+export const APPROVAL_REQUEST_DETAIL_CONTRIBUTION_KEY = 'approval.RequestDetail';
+export const APPROVAL_REQUEST_SUMMARY_CONTRIBUTION_KEY = 'approval.RequestSummary';

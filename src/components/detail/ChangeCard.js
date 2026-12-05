@@ -21,9 +21,7 @@ const useStyles = makeStyles((theme) => ({
   effect: { fontSize: 13, opacity: 0.8, marginTop: theme.spacing(2) },
 }));
 
-// Before/after of a proposed change, from the request summary's `changes` list
-// ({label, before, after, changed}), with the requester's reason.
-export default function ChangeCard({ summary }) {
+export default function ChangeCard({ summary, fill = false }) {
   const classes = useStyles();
   const { formatMessage, formatMessageWithValues } = useAP();
   const [showAll, setShowAll] = useState(false);
@@ -36,7 +34,7 @@ export default function ChangeCard({ summary }) {
     ? <span className={classes.notSet}>{formatMessage('detail.change.notSet')}</span> : v);
 
   return (
-    <DetailCard title={formatMessage('detail.change.title')}>
+    <DetailCard title={formatMessage('detail.change.title')} fill={fill}>
       <Typography className={classes.subject}>{summary.title}</Typography>
       <Table size="small" className={classes.table}>
         <TableHead>
