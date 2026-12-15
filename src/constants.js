@@ -7,7 +7,9 @@ export const RIGHT_REQUEST_SEARCH = 240201;
 export const RIGHT_CANCEL = 240301;
 export const RIGHT_RETURN = 240302;
 export const RIGHT_OVERRIDE = 240303;
-export const DEFAULT_APPROVER_RIGHTS = [170003, 210110, 221505, 230201, 230202, 270303, 270305, 270903, 271103, 290502];
+export const DEFAULT_APPROVER_RIGHTS = [
+  170003, 210110, 221505, 230201, 230202, 270303, 270305, 270903, 271103, 290502, 290503,
+];
 
 export const APPROVAL_ROUTE_REQUESTS = 'approval.route.requests';
 export const APPROVAL_ROUTE_REQUEST = 'approval.route.request';
@@ -50,3 +52,4 @@ export const EMPTY_STRING = '';
 
 export const APPROVAL_REQUEST_DETAIL_CONTRIBUTION_KEY = 'approval.RequestDetail';
 export const APPROVAL_REQUEST_SUMMARY_CONTRIBUTION_KEY = 'approval.RequestSummary';
+export const APPROVALS_TAB_CONTRIBUTION_KEY = 'approval.ApprovalsTab';
