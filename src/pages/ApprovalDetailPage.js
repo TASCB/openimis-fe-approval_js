@@ -108,12 +108,16 @@ export default function ApprovalDetailPage({ match }) {
   const isPending = request.status === REQUEST_STATUS.PENDING;
   const currentStep = isPending
     ? steps.find((s) => s.order === request.currentStepOrder && s.status === STEP_STATUS.PENDING) : null;
-  const canDecide = !!currentStep
-    && (rights.includes(Number(currentStep.requiredRight)) || rights.includes(RIGHT_OVERRIDE));
+  const canDecide = !!currentStep && (request.canDecide ?? (
+    rights.includes(Number(currentStep.requiredRight)) || rights.includes(RIGHT_OVERRIDE)));
   const isRequester = !!userId && !!request.requestedBy?.id && plainId(request.requestedBy.id) === String(userId);
   const canCancel = isPending
     && (rights.includes(RIGHT_CANCEL) || rights.includes(RIGHT_OVERRIDE) || isRequester);
   const approveBlocked = isRequester && !!request.flow?.config?.enforce_requester_not_approver;
+  // Sign-off flows (one role per step) show the card only to whoever signs now; requesters and signers
+  // who are done see no card rather than a refusal.
+  const signOff = !!request.flow?.config?.enforce_assigned_role;
+  const showDecision = signOff ? canDecide && !approveBlocked : canDecide || canCancel;
 
   const act = (action) => {
     const note = comment.trim();
@@ -202,7 +206,7 @@ export default function ApprovalDetailPage({ match }) {
               <Contributions contributionKey={APPROVAL_REQUEST_DETAIL_CONTRIBUTION_KEY} request={request} />
               {headline !== detailsCard && detailsCard}
               <ApprovalChainCard request={request} />
-              {(canDecide || canCancel) && (
+              {showDecision && (
                 <DecisionCard
                   comment={comment}
                   onComment={(v) => { setComment(v); setCommentError(null); }}

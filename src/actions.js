@@ -25,7 +25,8 @@ export function fetchApprovalRequests(params) {
 }
 
 export function fetchApprovalRequest(uuid) {
-  const payload = formatPageQueryWithCount('approvalRequest', [`id: "${uuid}"`], REQUEST_FULL_PROJECTION());
+  const projection = [...REQUEST_FULL_PROJECTION(), 'canDecide'];
+  const payload = formatPageQueryWithCount('approvalRequest', [`id: "${uuid}"`], projection);
   return graphql(payload, ACTION_TYPE.GET_REQUEST);
 }
 
